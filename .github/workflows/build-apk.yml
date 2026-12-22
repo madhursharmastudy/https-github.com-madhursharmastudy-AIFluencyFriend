@@ -30,6 +30,14 @@ jobs:
         with:
           gradle-version: 9.5.1
 
+      - name: Restore fixed debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then echo "::error::DEBUG_KEYSTORE_BASE64 secret missing"; exit 1; fi
+          mkdir -p "$(dirname "debug.keystore")"
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > "debug.keystore"
+
       - name: Verify fixed debug keystore exists
         run: |
           if [ ! -f debug.keystore ]; then
